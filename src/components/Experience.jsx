@@ -95,7 +95,7 @@ const PENGALAMAN_LAINNYA = [
     ],
   },
   {
-    id: 'meet-up',
+    id: 'MC',
     tahun: '2025',
     kategori: { id: 'Kepanitiaan', en: 'Committee' },
     judul: { id: 'Meet Up', en: 'Meet Up' },
@@ -105,9 +105,9 @@ const PENGALAMAN_LAINNYA = [
       en: 'Facilitated networking and gathering activities to strengthen collaboration among students.',
     },
     photos: [
-      '/assets/experience/meetup-1.jpg',
-      '/assets/experience/meetup-2.jpg',
-      '/assets/experience/meetup-3.jpg',
+      '/assets/experience/MC-1.jpg',
+      '/assets/experience/MC-2.jpg',
+      '/assets/experience/MC-3.jpg',
     ],
   },
   {
