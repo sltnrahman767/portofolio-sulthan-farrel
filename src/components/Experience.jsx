@@ -98,7 +98,7 @@ const PENGALAMAN_LAINNYA = [
     id: 'MC',
     tahun: '2025',
     kategori: { id: 'Kepanitiaan', en: 'Committee' },
-    judul: { id: 'Meet Up', en: 'Meet Up' },
+    judul: { id: 'MC', en: 'MC' },
     peran: { id: 'Panitia Pelaksana', en: 'Organizing Committee' },
     deskripsi: {
       id: 'Memfasilitasi kegiatan temu akrab dan kolaborasi antar-mahasiswa untuk mempererat relasi di lingkungan jurusan.',
