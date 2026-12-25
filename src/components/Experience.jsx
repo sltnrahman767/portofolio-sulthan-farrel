@@ -93,6 +93,20 @@ const PENGALAMAN_LAINNYA = [
       '/assets/experience/sharing-2.jpg',
       '/assets/experience/sharing-3.jpg',
     ],
+    id: 'hitlab',
+    tahun: '2025',
+    kategori: { id: 'Kepanitiaan', en: 'Committee' },
+    judul: { id: 'Hitlab', en: 'Hitlab' },
+    peran: { id: 'Panitia Pelaksana', en: 'Organizing Committee' },
+    deskripsi: {
+      id: 'Membantu kelancaran acara dan koordinasi tim pada kegiatan pengembangan wawasan teknologi dan kolaborasi.',
+      en: 'Supported event execution and team coordination for technology and collaboration workshops.',
+    },
+    photos: [
+      '/assets/experience/hitlab-1.jpg',
+      '/assets/experience/hitlab-2.jpg',
+      '/assets/experience/hitlab-3.jpg',
+    ],
   },
   {
     id: 'MC',
@@ -175,19 +189,19 @@ const PENGALAMAN_LAINNYA = [
     ],
   },
   {
-    id: 'hitlab',
+     id: 'sharing-center',
     tahun: '2025',
     kategori: { id: 'Kepanitiaan', en: 'Committee' },
-    judul: { id: 'Hitlab', en: 'Hitlab' },
+    judul: { id: 'Sharing Center', en: 'Sharing Center' },
     peran: { id: 'Panitia Pelaksana', en: 'Organizing Committee' },
     deskripsi: {
-      id: 'Membantu kelancaran acara dan koordinasi tim pada kegiatan pengembangan wawasan teknologi dan kolaborasi.',
-      en: 'Supported event execution and team coordination for technology and collaboration workshops.',
+      id: 'Menyelenggarakan sesi diskusi dan berbagi pengalaman akademik maupun karier bersama narasumber dan mahasiswa.',
+      en: 'Organized discussion and knowledge-sharing sessions covering academic and career topics with speakers and students.',
     },
     photos: [
-      '/assets/experience/hitlab-1.jpg',
-      '/assets/experience/hitlab-2.jpg',
-      '/assets/experience/hitlab-3.jpg',
+      '/assets/experience/sharing-1.jpg',
+      '/assets/experience/sharing-2.jpg',
+      '/assets/experience/sharing-3.jpg',
     ],
   },
 ];
