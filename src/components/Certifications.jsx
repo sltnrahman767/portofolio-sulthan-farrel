@@ -13,7 +13,7 @@ const DAFTAR_SERTIFIKAT = [
     penerbit: 'Cisco Networking Academy',
     tahun: '2026',
     image: '/assets/certifications/cert-1.jpg',
-    credentialUrl: null, // Isi link verifikasi kalau ada, atau biarkan null
+    credentialUrl: null,
   },
   {
     id: 'cert-2',
@@ -105,6 +105,7 @@ function CertThumb({ cert }) {
         src={cert.image}
         alt={cert.judul}
         loading="lazy"
+        draggable={false}
         onError={() => setGagalMuat(true)}
         className="w-full h-full object-cover transition duration-500 group-hover:scale-105"
       />
@@ -113,12 +114,58 @@ function CertThumb({ cert }) {
 }
 
 // =========================================================================
-// [BAGIAN 3] KOMPONEN UTAMA CERTIFICATIONS (Galeri Geser Samping + Zoom A4)
+// [BAGIAN 3] KOMPONEN UTAMA CERTIFICATIONS (Auto-Scroll + Manual Swipe)
 // =========================================================================
 export default function Certifications({ lang }) {
   const sliderRef = useRef(null);
+  const isPausedRef = useRef(false);
+  const isDraggingRef = useRef(false);
+  const dragStartXRef = useRef(0);
+  const dragStartScrollRef = useRef(0);
+  const movedRef = useRef(false);
+
   const [selectedCert, setSelectedCert] = useState(null);
   const [modalImgError, setModalImgError] = useState(false);
+
+  // Gandakan daftar agar looping geser otomatis mulus tanpa mentok
+  const itemsLoop = [...DAFTAR_SERTIFIKAT, ...DAFTAR_SERTIFIKAT];
+
+  // Auto-scroll pelan dengan penampung angka desimal (fix bug macet di Chrome)
+  useEffect(() => {
+    const el = sliderRef.current;
+    if (!el) return;
+
+    let rafId;
+    let lastTime = performance.now();
+    let pos = el.scrollLeft;
+    const kecepatan = 40; // Pixel per detik (makin kecil = makin pelan)
+
+    const jalan = (now) => {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+
+      if (!isPausedRef.current && !isDraggingRef.current && !selectedCert) {
+        // Sinkronkan jika user baru saja menggeser manual
+        if (Math.abs(el.scrollLeft - pos) > 2) {
+          pos = el.scrollLeft;
+        }
+        pos += kecepatan * dt;
+
+        const setengah = el.scrollWidth / 2;
+        if (setengah > 0 && pos >= setengah) {
+          pos -= setengah;
+        }
+        el.scrollLeft = pos;
+      } else {
+        pos = el.scrollLeft;
+      }
+
+      rafId = requestAnimationFrame(jalan);
+    };
+
+    rafId = requestAnimationFrame(jalan);
+    return () => cancelAnimationFrame(rafId);
+  }, [selectedCert]);
 
   // Tutup pop-up zoom saat tekan ESC
   useEffect(() => {
@@ -129,13 +176,33 @@ export default function Certifications({ lang }) {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [selectedCert]);
 
-  const geser = (arah) => {
-    if (!sliderRef.current) return;
-    const jarak = arah === 'kiri' ? -400 : 400;
-    sliderRef.current.scrollBy({ left: jarak, behavior: 'smooth' });
+  // Fitur drag manual pakai mouse di laptop
+  const onMouseDown = (e) => {
+    const el = sliderRef.current;
+    if (!el) return;
+    isDraggingRef.current = true;
+    movedRef.current = false;
+    dragStartXRef.current = e.pageX - el.offsetLeft;
+    dragStartScrollRef.current = el.scrollLeft;
+  };
+
+  const onMouseMove = (e) => {
+    if (!isDraggingRef.current) return;
+    const el = sliderRef.current;
+    if (!el) return;
+    e.preventDefault();
+    const x = e.pageX - el.offsetLeft;
+    const walk = x - dragStartXRef.current;
+    if (Math.abs(walk) > 6) movedRef.current = true;
+    el.scrollLeft = dragStartScrollRef.current - walk;
+  };
+
+  const stopDrag = () => {
+    isDraggingRef.current = false;
   };
 
   const bukaSertifikat = (cert) => {
+    if (movedRef.current) return;
     setModalImgError(false);
     setSelectedCert(cert);
   };
@@ -143,10 +210,10 @@ export default function Certifications({ lang }) {
   return (
     <section
       id="sertifikasi"
-      className="relative w-full max-w-6xl mx-auto px-6 md:px-10 py-24 scroll-mt-16"
+      className="relative w-full py-24 scroll-mt-16 overflow-hidden"
     >
-      {/* Header Section + Tombol Geser Kiri/Kanan */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+      {/* Header Section (Tetap rapi sejajar max-w-6xl di tengah) */}
+      <div className="max-w-6xl mx-auto px-6 md:px-10 mb-8">
         <div className="space-y-3 max-w-xl">
           <span className="inline-block px-3.5 py-1 text-xs font-medium rounded-full bg-orange-500/10 border border-amber-400/30 text-amber-200">
             {lang === 'id' ? 'Lisensi & Sertifikasi' : 'Licenses & Certifications'}
@@ -159,68 +226,74 @@ export default function Certifications({ lang }) {
           </h2>
           <p className="text-stone-400 text-sm md:text-base">
             {lang === 'id'
-              ? 'Geser ke samping untuk melihat semua sertifikat, lalu klik untuk memperbesar.'
+              ? 'Geser ke samping untuk menjelajahi semua sertifikat, lalu klik untuk memperbesar.'
               : 'Swipe sideways to browse all certificates, and click any to view full-size.'}
           </p>
         </div>
-
-        {/* Tombol Panah Navigasi (Muncul rapi di kanan) */}
-        <div className="flex items-center gap-2.5 self-start md:self-end">
-          <button
-            type="button"
-            onClick={() => geser('kiri')}
-            aria-label="Scroll left"
-            className="w-10 h-10 rounded-full bg-[#140c08]/80 border border-amber-200/20 hover:border-orange-400/60 hover:bg-orange-500/15 text-stone-200 hover:text-amber-200 flex items-center justify-center transition cursor-pointer"
-          >
-            ←
-          </button>
-          <button
-            type="button"
-            onClick={() => geser('kanan')}
-            aria-label="Scroll right"
-            className="w-10 h-10 rounded-full bg-[#140c08]/80 border border-amber-200/20 hover:border-orange-400/60 hover:bg-orange-500/15 text-stone-200 hover:text-amber-200 flex items-center justify-center transition cursor-pointer"
-          >
-            →
-          </button>
-        </div>
       </div>
 
-      {/* Jalur Galeri Geser Samping (Filmstrip) */}
+      {/* Jalur Galeri Full-Width dengan Efek Pudar Halus di Tepi Kiri & Kanan */}
       <div
-        ref={sliderRef}
-        className="no-scrollbar flex gap-5 overflow-x-auto snap-x snap-mandatory scroll-smooth pt-3 pb-6 -mx-6 px-6 md:mx-0 md:px-1"
+        className="relative w-full"
+        style={{
+          maskImage:
+            'linear-gradient(to right, transparent, black 6%, black 94%, transparent)',
+          WebkitMaskImage:
+            'linear-gradient(to right, transparent, black 6%, black 94%, transparent)',
+        }}
       >
-        {DAFTAR_SERTIFIKAT.map((cert) => (
-          <article
-            key={cert.id}
-            onClick={() => bukaSertifikat(cert)}
-            role="button"
-            tabIndex={0}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                bukaSertifikat(cert);
-              }
-            }}
-            className="card-premium group shrink-0 snap-center w-[82vw] sm:w-[340px] md:w-[380px] rounded-2xl border border-amber-200/15 bg-[#140c08]/80 backdrop-blur-md flex flex-col cursor-pointer"
-          >
-            <CertThumb cert={cert} />
+        <div
+          ref={sliderRef}
+          onMouseEnter={() => {
+            isPausedRef.current = true;
+          }}
+          onMouseLeave={() => {
+            isPausedRef.current = false;
+            stopDrag();
+          }}
+          onMouseDown={onMouseDown}
+          onMouseMove={onMouseMove}
+          onMouseUp={stopDrag}
+          onTouchStart={() => {
+            isPausedRef.current = true;
+          }}
+          onTouchEnd={() => {
+            isPausedRef.current = false;
+          }}
+          className="no-scrollbar flex gap-5 overflow-x-auto py-6 px-6 md:px-12 cursor-grab active:cursor-grabbing select-none"
+        >
+          {itemsLoop.map((cert, idx) => (
+            <article
+              key={`${cert.id}-${idx}`}
+              onClick={() => bukaSertifikat(cert)}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  bukaSertifikat(cert);
+                }
+              }}
+              className="card-premium group shrink-0 w-[82vw] sm:w-[340px] md:w-[380px] rounded-2xl border border-amber-200/15 bg-[#140c08]/80 backdrop-blur-md flex flex-col cursor-pointer"
+            >
+              <CertThumb cert={cert} />
 
-            <div className="p-4 flex items-center justify-between gap-3">
-              <div className="min-w-0">
-                <h3 className="text-sm md:text-base font-semibold text-stone-100 group-hover:text-amber-200 transition truncate">
-                  {cert.judul}
-                </h3>
-                <p className="text-xs text-stone-400 truncate mt-0.5">
-                  {cert.penerbit}
-                </p>
+              <div className="p-4 flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <h3 className="text-sm md:text-base font-semibold text-stone-100 group-hover:text-amber-200 transition truncate">
+                    {cert.judul}
+                  </h3>
+                  <p className="text-xs text-stone-400 truncate mt-0.5">
+                    {cert.penerbit}
+                  </p>
+                </div>
+                <span className="text-xs font-mono text-amber-300/80 shrink-0">
+                  {cert.tahun}
+                </span>
               </div>
-              <span className="text-xs font-mono text-amber-300/80 shrink-0">
-                {cert.tahun}
-              </span>
-            </div>
-          </article>
-        ))}
+            </article>
+          ))}
+        </div>
       </div>
 
       {/* ================================================================= */}
