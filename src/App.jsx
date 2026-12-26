@@ -6,6 +6,7 @@ import Lanyard from './components/Lanyard';
 import ToolsMarquee from './components/ToolsMarquee';
 import Experience from './components/Experience';
 import Projects from './components/Projects';
+import Certifications from './components/Certifications';
 
 // [KAMUS TEKS BAGIAN ABOUT] -> Nanti bisa kamu ubah kata-katanya di sini
 const TEKS_ABOUT = {
@@ -125,6 +126,8 @@ export default function App() {
         <Experience lang={lang} />
         {/* === BAGIAN 3: PROJECT === */}
         <Projects lang={lang} />
+        {/* === BAGIAN 4: SERTIFIKASI === */}
+        <Certifications lang={lang} />
       </main>
     </div>
   );
