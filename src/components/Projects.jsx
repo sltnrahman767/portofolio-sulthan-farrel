@@ -294,7 +294,7 @@ export default function Projects({ lang }) {
                 setSelectedProject(item);
               }
             }}
-            className="group rounded-3xl overflow-hidden border border-amber-200/15 bg-[#140c08]/80 backdrop-blur-md flex flex-col shadow-xl shadow-black/30 transition duration-300 hover:border-orange-500/45 hover:-translate-y-1 cursor-pointer"
+            className="card-premium group rounded-3xl overflow-hidden border border-amber-200/15 bg-[#140c08]/80 backdrop-blur-md flex flex-col shadow-xl shadow-black/30 transition duration-300 hover:border-orange-500/45 hover:-translate-y-1 cursor-pointer"
           >
             {/* Preview Gambar Dashboard / Cover PPT */}
             <div className="relative">

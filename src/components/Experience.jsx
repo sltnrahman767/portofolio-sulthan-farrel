@@ -307,7 +307,7 @@ export default function Experience({ lang }) {
           return (
             <article
               key={item.id}
-              className={`rounded-3xl border border-amber-200/15 bg-[#140c08]/75 backdrop-blur-md p-6 md:p-8 shadow-xl shadow-black/30 flex flex-col ${
+              className={`card-premium rounded-3xl border border-amber-200/15 bg-[#140c08]/75 backdrop-blur-md p-6 md:p-8 shadow-xl shadow-black/30 flex flex-col ${
                 isReversed ? 'lg:flex-row-reverse' : 'lg:flex-row'
               } gap-8 items-center transition duration-300 hover:border-orange-500/35`}
             >
@@ -406,7 +406,7 @@ export default function Experience({ lang }) {
                   setSelectedExp(item);
                 }
               }}
-              className="group rounded-2xl border border-amber-200/15 bg-[#140c08]/75 backdrop-blur-md p-3.5 transition duration-300 hover:border-orange-500/45 hover:bg-[#1d110b]/90 hover:-translate-y-1 cursor-pointer flex flex-col shadow-lg shadow-black/25"
+              className= "card-premium group rounded-2xl border border-amber-200/15 bg-[#140c08]/75 backdrop-blur-md p-3.5 transition duration-300 hover:border-orange-500/45 hover:bg-[#1d110b]/90 hover:-translate-y-1 cursor-pointer flex flex-col shadow-lg shadow-black/25"
             >
               {/* Foto Cover Utama */}
               <div className="pointer-events-none mb-3">
